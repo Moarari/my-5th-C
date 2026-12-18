@@ -16,17 +16,33 @@ int main(int argc, char const *argv[])
     int idcko = 0;
     int choroba;
     int pocet_pacientov = 0;
-    int a=1;
 
     Patient *pole = malloc(m * sizeof(Patient));
-    printf("Zadajte udaje o pacientovy\n");
 
-    for(int i; i<20; i++)
-    {
+    if (pole == NULL) {
+        return 1;
+    }
 
-        printf("Zadaj meno dalsieho pacienta:\n");
-        scanf("%s", meno);
+    printf("Zadajte udaje o pacientoch\n");
 
+    while(1) {
+        printf("Zadaj meno dalsieho pacienta napis *koniec* na ukoncinie(wau...):\n");
+        fgets(meno, sizeof(meno), stdin);
+        meno[strcspn(meno, "\n")] = '\0';
+
+        if (strcmp(meno, "koniec") == 0) {
+            break;
+        }
+        if (pocet_pacientov == m) {
+            Patient *temp = realloc(pole, (m + 5) * sizeof(Patient));
+
+            if (temp == NULL) {
+                free(pole);
+                return 1;
+            }
+            pole = temp;
+            m += 5;
+        }
         pocet_pacientov++;
         idcko = pocet_pacientov;
 
@@ -34,30 +50,45 @@ int main(int argc, char const *argv[])
         printf("\nChripka:.....1\n");
         printf("Kasel:.......2\n");
         printf("Horucka:.....3\n");
-        printf("Zlomenian:...4\n");
+        printf("Zlomenina:...4\n");
         printf("Alergia:.....5\n");
         printf("Krvacanie:...6\n");
         printf("Krit.Stav:...7\n");
 
-        printf("Zadaj cislo diagnozi:\n");
+        printf("Zadaj cislo diagnozy:\n");
         scanf("%d", &choroba);
 
-        Patient tmpPatient = {
-            idcko,
-            meno,
-            choroba,
-        };
-        pole[pocet_pacientov] = tmpPatient;
+        Patient tmpPatient;
 
+        tmpPatient.id = idcko;
+        strcpy(tmpPatient.name, meno);
+        tmpPatient.cancer = choroba;
 
-        for(int i = 0; i< pocet_pacientov; i++ ){
-            printf("Pacienti:\n");
-            printf("\n#%d Pacient:\n",i+1);
-            printf("   Meno:  %s\n",pole[i+1].name);
-            printf("   ID:  %d\n",pole[i+1].id);
-            printf("   Diagnoza:  %d\n",pole[i+1].cancer);
+        pole[pocet_pacientov - 1] = tmpPatient;
+    }
+
+    for(int i = 0; i < pocet_pacientov - 1; i++) {
+        for(int j = 0; j < pocet_pacientov - i - 1; j++) {
+            if(pole[j].cancer < pole[j+1].cancer) {
+
+                Patient temp = pole[j];
+                pole[j] = pole[j+1];
+                pole[j+1] = temp;
+            }
         }
     }
 
+
+    printf("\nPacienti zoradeni podla diagnozy:\n");
+
+    for(int i = 0; i < pocet_pacientov; i++) {
+
+        printf("\n#%d Pacient:\n", i+1);
+        printf("   Meno:  %s\n", pole[i].name);
+        printf("   ID:  %d\n", pole[i].id);
+        printf("   Diagnoza:  %d\n", pole[i].cancer);
+    }
+
+    free(pole);
     return 0;
 }
